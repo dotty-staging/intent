@@ -5,7 +5,7 @@ import scala.concurrent.{Future, ExecutionContext}
 import java.util.regex.Pattern
 
 trait Meta:
-  self: TestLanguage with TestSupport =>
+  self: TestLanguage & TestSupport =>
     def runExpectation(e: => Expectation, expected: String)(using ExecutionContext): Expectation =
       new Expectation:
         def evaluate(): Future[ExpectationResult] =
