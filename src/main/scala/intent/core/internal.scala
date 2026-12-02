@@ -218,14 +218,14 @@ trait IntentStateSyntax[TState] extends IntentStateBase[TState]:
   private[intent] override def isStateful = true
 
   extension (context: String)
-    def using (init: => TState)(using pos: Position) : Context =
+    infix def using (init: => TState)(using pos: Position) : Context =
       ContextInit(context, () => Future.successful(init), pos)
 
-    def using (tx: Map)(using pos: Position) : Context =
+    infix def using (tx: Map)(using pos: Position) : Context =
       ContextMap(context, tx, pos)
 
   extension (ctx: Context)
-    def to (block: => Unit): Unit =
+    infix def to (block: => Unit): Unit =
       val ctxToUse = isParentIgnored() match
         case true => ctx.withIgnore()
         case false => isParentFocused() match
@@ -233,7 +233,7 @@ trait IntentStateSyntax[TState] extends IntentStateBase[TState]:
           case _ => ctx
       withContext(ctxToUse)(block)
 
-    def focused (block: => Unit): Unit =
+    infix def focused (block: => Unit): Unit =
       val ctxToUse = doesParentAllowFocus() match
         case true =>
           enableFocusedMode()
@@ -242,21 +242,21 @@ trait IntentStateSyntax[TState] extends IntentStateBase[TState]:
           ctx.withIgnore()
       withContext(ctxToUse)(block)
 
-    def ignored (block: => Unit): Unit =
+    infix def ignored (block: => Unit): Unit =
       withContext(ctx.withIgnore())(block)
   end extension
 
   extension (testName: String)
-    def in (testImpl: TState => Expectation)(using pos: Position): Unit =
+    infix def in (testImpl: TState => Expectation)(using pos: Position): Unit =
       if inFocusedMode && !isParentFocused() || isParentIgnored() then
         testName ignore testImpl
       else
         addTestCase(TestCase(contextsInOrder, testName, testImpl, pos))
 
-    def ignore (testImpl: TState => Expectation): Unit =
+    infix def ignore (testImpl: TState => Expectation): Unit =
       addTestCase(IgnoredTestCase(contextsInOrder.map(_.name) :+ testName))
 
-    def focus (testImpl: TState => Expectation)(using pos: Position): Unit =
+    infix def focus (testImpl: TState => Expectation)(using pos: Position): Unit =
       doesParentAllowFocus() match
         case true =>
           enableFocusedMode()
@@ -280,7 +280,7 @@ trait IntentStateSyntax[TState] extends IntentStateBase[TState]:
 
   // TODO: Move to separate trait?
   // TODO: Only works on root level currently...
-  extension (context: String) def usingTable (generator: => Iterable[TState])(using pos: Position): Context =
+  extension (context: String) infix def usingTable (generator: => Iterable[TState])(using pos: Position): Context =
     TableDriveContext(context, () => generator, pos)
 
 /**
@@ -292,25 +292,25 @@ trait IntentStatelessSyntax extends IntentStateBase[Unit]:
   private[intent] override def isStateful = false
 
   extension (testName: String)
-    def in (testImpl: => Expectation)(using pos: Position): Unit =
+    infix def in (testImpl: => Expectation)(using pos: Position): Unit =
       if inFocusedMode && !isParentFocused() || isParentIgnored() then
         testName ignore testImpl
       else
         addTestCase(TestCase(contextsInOrder, testName, _ => testImpl, pos))
 
-    def focus (testImpl: => Expectation)(using pos: Position): Unit =
+    infix def focus (testImpl: => Expectation)(using pos: Position): Unit =
       if isParentIgnored() then
         testName ignore testImpl
       else
         enableFocusedMode()
         addTestCase(TestCase(contextsInOrder, testName, _ => testImpl, pos))
 
-    def ignore (testImpl: => Expectation): Unit =
+    infix def ignore (testImpl: => Expectation): Unit =
       addTestCase(IgnoredTestCase(contextsInOrder.map(_.name) :+ testName))
   end extension
 
   extension (blockName: String)
-    def focused (block: => Unit)(using pos: Position): Unit =
+    infix def focused (block: => Unit)(using pos: Position): Unit =
       val ctx = doesParentAllowFocus() match
         case true =>
           enableFocusedMode()
@@ -318,7 +318,7 @@ trait IntentStatelessSyntax extends IntentStateBase[Unit]:
         case false => ContextInit(blockName, () => Future.successful(()), pos , isIgnored = true)
       withContext(ctx)(block)
 
-    def ignored (block: => Unit)(using pos: Position): Unit =
+    infix def ignored (block: => Unit)(using pos: Position): Unit =
       val ctx = ContextInit(blockName, () => Future.successful(()), pos , hasFocus = false, isIgnored = true)
       withContext(ctx)(block)
 
@@ -332,14 +332,14 @@ trait IntentAsyncStateSyntax[TState] extends IntentStateBase[TState]:
   private[intent] override def isStateful = true
 
   extension (context: String)
-    def using (init: => TState)(using pos: Position): Context = ContextInit(context, () => Future.successful(init), pos)
-    def usingAsync (init: => Future[TState])(using pos: Position): Context = ContextInit(context, () => init, pos)
-    def using (tx: Map)(using pos: Position): Context = ContextMap(context, tx, pos)
-    def usingAsync (fmc: FlatMap)(using pos: Position): Context = ContextFlatMap(context, fmc, pos)
+    infix def using (init: => TState)(using pos: Position): Context = ContextInit(context, () => Future.successful(init), pos)
+    infix def usingAsync (init: => Future[TState])(using pos: Position): Context = ContextInit(context, () => init, pos)
+    infix def using (tx: Map)(using pos: Position): Context = ContextMap(context, tx, pos)
+    infix def usingAsync (fmc: FlatMap)(using pos: Position): Context = ContextFlatMap(context, fmc, pos)
   end extension
 
   extension (ctx: Context)
-    def to (block: => Unit): Unit =
+    infix def to (block: => Unit): Unit =
       val ctxToUse = isParentIgnored() match
         case true => ctx.withIgnore()
         case false => isParentFocused() match
@@ -347,24 +347,24 @@ trait IntentAsyncStateSyntax[TState] extends IntentStateBase[TState]:
           case _ => ctx
       withContext(ctxToUse)(block)
 
-    def focused (block: => Unit): Unit =
+    infix def focused (block: => Unit): Unit =
       withContext(ctx.withFocus())(block)
 
-    def ignored (block: => Unit): Unit =
+    infix def ignored (block: => Unit): Unit =
       withContext(ctx.withIgnore())(block)
   end extension
 
   extension (testName: String)
-    def in (testImpl: TState => Expectation)(using pos: Position): Unit =
+    infix def in (testImpl: TState => Expectation)(using pos: Position): Unit =
       if inFocusedMode && !isParentFocused() || isParentIgnored() then
         testName ignore testImpl
       else
         addTestCase(TestCase(contextsInOrder, testName, testImpl, pos))
 
-    def ignore (testImpl: TState => Expectation): Unit =
+    infix def ignore (testImpl: TState => Expectation): Unit =
         addTestCase(IgnoredTestCase(contextsInOrder.map(_.name) :+ testName))
 
-    def focus (testImpl: TState => Expectation)(using pos: Position): Unit =
+    infix def focus (testImpl: TState => Expectation)(using pos: Position): Unit =
       if isParentIgnored() then
         testName ignore testImpl
       else
