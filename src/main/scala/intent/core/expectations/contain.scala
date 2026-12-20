@@ -7,7 +7,7 @@ import scala.Array
 
 private def evalToContain[T](actual: IterableOnce[T],
                               expected: T,
-                              expect: Expect[_],
+                              expect: Expect[?],
                               listTypeName: String)
    (using
       eqq: Eq[T],
