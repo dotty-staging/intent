@@ -7,7 +7,7 @@ import scala.{Array, Iterable}
 
 private def evalToEqual[T](actual: Iterable[T],
                             expected: Iterable[T],
-                            expect: Expect[_],
+                            expect: Expect[?],
                             actualListTypeName: String,
                             expectedListTypeName: String)
    (using

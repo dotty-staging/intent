@@ -105,7 +105,7 @@ trait ExpectGivens:
     new LengthExpectation(expect, expected)
 
   // toThrow with only exception type
-  extension (expect: Expect[_])
+  extension (expect: Expect[?])
     def toThrow[TEx : ClassTag]()(using fmt: Formatter[String]): Expectation =
       new ThrowExpectation[TEx](expect, AnyExpectedMessage)
 

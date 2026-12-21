@@ -27,7 +27,7 @@ private case class ExceptionMatch(typeOk: Boolean, messageOk: Boolean):
     val ok = typeOk && messageOk
     if isNegated then !ok else ok
 
-class ThrowExpectation[TEx : ClassTag](expect: Expect[_], expectedMessage: ExpectedMessage)(using stringFmt: Formatter[String]) extends Expectation:
+class ThrowExpectation[TEx : ClassTag](expect: Expect[?], expectedMessage: ExpectedMessage)(using stringFmt: Formatter[String]) extends Expectation:
   def evaluate(): Future[ExpectationResult] =
     val expectedClass = implicitly[ClassTag[TEx]].runtimeClass
 
